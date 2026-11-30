@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "lang": {"type": "string", "enum": ["all", "ts", "yue", "tl", "xml"]},
+    "file": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+}

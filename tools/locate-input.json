@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "path": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "apply": {"type": "boolean"},
+    "forget": {"type": "boolean"}
+  },
+  "additionalProperties": false
+}

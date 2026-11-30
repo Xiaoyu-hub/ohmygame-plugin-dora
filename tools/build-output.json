@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "ok": {"type": "boolean"},
+    "built": {"type": "boolean"},
+    "exitCode": {"type": ["integer", "null"]},
+    "output": {"type": "string"},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "message": {"type": "string"}
+  },
+  "required": ["ok", "built", "exitCode", "output", "errors"],
+  "additionalProperties": false
+}

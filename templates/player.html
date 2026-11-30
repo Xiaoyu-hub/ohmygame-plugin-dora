@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>__DORA_TITLE__</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #canvas{display:block;flex:none;background:#000;object-fit:contain}
+  #status{position:fixed;left:12px;bottom:10px;color:#9fb4cc;font:13px system-ui;pointer-events:none}
+  #error{position:fixed;inset:0;display:none;padding:32px;color:#ffb4b4;background:#200c0c;
+         font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow:auto}
+</style></head>
+<body>
+<div id="stage"><canvas id="canvas" tabindex="1" width="1280" height="720"></canvas></div>
+<div id="status">loading...</div><pre id="error"></pre>
+<script>
+  // SDL reads the canvas CSS box as the window size, and probes it by setting
+  // the backing store to 1x1. A percentage height inside a content-sized grid
+  // follows that probe and reports a square, so size the canvas in pixels.
+  (function () {
+    var stage = document.getElementById("stage");
+    var canvas = document.getElementById("canvas");
+    var width = canvas.width || 1280;
+    var height = canvas.height || 720;
+    function fit() {
+      if (canvas.width > 1 && canvas.height > 1) {
+        width = canvas.width;
+        height = canvas.height;
+      }
+      var scale = Math.min(stage.clientWidth / width, stage.clientHeight / height);
+      if (!(scale > 0)) return;
+      canvas.style.width = Math.max(1, Math.round(width * scale)) + "px";
+      canvas.style.height = Math.max(1, Math.round(height * scale)) + "px";
+    }
+    fit();
+    // SDL's own resize handler reads the CSS box from a bubble listener.
+    window.addEventListener("resize", fit, true);
+    new ResizeObserver(fit).observe(stage);
+    new MutationObserver(fit).observe(canvas, { attributes: true, attributeFilter: ["width", "height"] });
+  })();
+  var statusBox = document.getElementById("status");
+  var errorBox = document.getElementById("error");
+  window.doraSetState = function (state, message) {
+    document.documentElement.dataset.doraState = String(state || "");
+    statusBox.textContent = state + (message ? ": " + message : "");
+    if (state === "faulted") {
+      errorBox.style.display = "block";
+      errorBox.textContent = "Dora could not start this game:\n" + (message || "unknown error");
+      console.error("[ohmygame-dora] " + errorBox.textContent);
+    }
+  };
+  var Module = {
+    canvas: document.getElementById("canvas"),
+    doraStorageId: "__DORA_STORAGE_ID__",
+    doraReportProgress: function (loaded, total, message) {
+      statusBox.textContent = (message || "loading") + " " + Math.round(loaded / 1048576) + " / " + Math.round(total / 1048576) + " MiB";
+    }
+  };
+  window.Module = Module;
+</script>
+<script src="dora-player-runtime.js"></script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "displayName": "Dora SSR",
+  "description": "制作可在游戏面板试玩、也可用原生引擎运行的 Dora SSR 游戏。",
+  "longDescription": "Dora 游戏项目类型：Lua 模板、官方 Dora Web 运行时（真实输入与存档）、dora_status/dora_locate/dora_build/dora_ts_install/dora_run/dora_stop/dora_log/dora_docs/export_web，以及用原生引擎打开的“在 Dora 中运行”。",
+  "example.1": "做一个点击开始的 Dora 小游戏。",
+  "example.2": "给这个 Dora 游戏加上分数和结束界面。",
+  "type.title": "Dora 游戏",
+  "type.description": "以 Web 构建在面板中试玩的 Dora SSR 项目。",
+  "config.doraPath": "Dora 可执行文件",
+  "config.doraPath.description": "Dora 可执行文件或 Dora.app。留空时依次从 DORA_PATH、dora_locate 记住的路径、PATH、常见安装目录，以及 Windows 快捷方式与注册表查找。",
+  "command.play": "在 Dora 中运行",
+  "command.stop": "停止 Dora 游戏",
+  "command.status": "Dora 状态",
+  "config.includeGodot": "包含 Godot 运行时",
+  "config.includeGodot.description": "打包 Dora 的 46 MB Godot Web 运行时。仅用于使用 Dora Godot 节点的游戏，且托管环境需开启跨源隔离。"
+}

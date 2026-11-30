@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "properties": {
+    "ok": {"type": "boolean"},
+    "applied": {"type": "boolean"},
+    "forgotten": {"type": "boolean"},
+    "found": {
+      "type": "object",
+      "properties": {
+        "executable": {"type": "string"},
+        "version": {"type": ["string", "null"]},
+        "backend": {"type": ["string", "null"]},
+        "architecture": {"type": ["string", "null"]},
+        "webRuntime": {"type": "boolean"},
+        "source": {"type": "string"}
+      },
+      "required": ["executable", "version", "backend", "architecture", "webRuntime", "source"],
+      "additionalProperties": false
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "executable": {"type": "string"},
+          "version": {"type": ["string", "null"]},
+          "backend": {"type": ["string", "null"]},
+          "architecture": {"type": ["string", "null"]},
+          "webRuntime": {"type": "boolean"},
+          "source": {"type": "string"}
+        },
+        "required": ["executable", "version", "backend", "architecture", "webRuntime", "source"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["ok", "applied", "candidates"],
+  "additionalProperties": false
+}

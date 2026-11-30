@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "ok": {"type": "boolean"},
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {"type": "string"},
+          "line": {"type": "integer"},
+          "content": {"type": "string"}
+        },
+        "required": ["file"],
+        "additionalProperties": false
+      }
+    },
+    "text": {"type": "string"},
+    "truncated": {"type": "boolean"}
+  },
+  "required": ["ok", "truncated"],
+  "additionalProperties": false
+}

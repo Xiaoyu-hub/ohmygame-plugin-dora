@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "properties": {
+    "ok": {"type": "boolean"},
+    "running": {"type": "boolean"},
+    "projectRoot": {"type": "string"},
+    "runId": {"type": "integer"},
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"code": {"type": "string"}, "message": {"type": "string"}},
+        "required": ["code", "message"],
+        "additionalProperties": false
+      }
+    },
+    "detail": {"type": "string"}
+  },
+  "required": ["ok", "running", "problems"],
+  "additionalProperties": false
+}

@@ -1,0 +1,16 @@
+{
+  "displayName": "Dora SSR",
+  "description": "Make Dora SSR games that play in the game panel and run in the native engine.",
+  "longDescription": "A Dora game project type: a Lua template, the official Dora Web runtime with real input and saving, dora_status/dora_locate/dora_build/dora_ts_install/dora_run/dora_stop/dora_log/dora_docs/export_web, and Play in Dora for the native engine.",
+  "example.1": "Make a tap-to-start Dora game.",
+  "example.2": "Add a score and a game-over screen to this Dora game.",
+  "type.title": "Dora Game",
+  "type.description": "A Dora SSR project that plays as a Web build.",
+  "config.doraPath": "Dora executable",
+  "config.doraPath.description": "The Dora executable or Dora.app. Empty looks in DORA_PATH, a path dora_locate remembered, PATH, the usual install folders, and Windows shortcuts and the registry.",
+  "command.play": "Play in Dora",
+  "command.stop": "Stop Dora Game",
+  "command.status": "Dora status",
+  "config.includeGodot": "Include Godot runtime",
+  "config.includeGodot.description": "Packs Dora's 46 MB Godot Web runtime. Only needed for games that use Dora's Godot nodes, and only when hosted with cross-origin isolation."
+}

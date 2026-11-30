@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "docLanguage": {"type": "string", "enum": ["en", "zh-Hans"]},
+    "pattern": {"type": "string", "minLength": 1, "maxLength": 512, "description": "Search text, for example Sprite."},
+    "source": {"type": "string", "enum": ["dora-api", "dora-tutorial", "love-api", "tic80-api"]},
+    "lang": {"type": "string", "enum": ["ts", "tsx", "lua", "yue", "tl", "wa"]},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 50, "description": "Maximum search results."},
+    "file": {"type": "string", "minLength": 1, "maxLength": 512, "description": "Documentation path from a search result, for example @dora-doc/dora-api/Node.d.tl."},
+    "startLine": {"type": "integer", "minimum": 1, "description": "First line to read."},
+    "endLine": {"type": "integer", "minimum": -1, "description": "Last line to read; -1 means the end."}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "properties": {
+    "ok": {"type": "boolean"},
+    "executable": {"type": ["string", "null"]},
+    "version": {"type": ["string", "null"]},
+    "backend": {"type": ["string", "null"]},
+    "architecture": {"type": ["string", "null"]},
+    "source": {"type": ["string", "null"]},
+    "webRuntime": {
+      "type": ["object", "null"],
+      "properties": {
+        "engineVersion": {"type": "string"},
+        "files": {"type": "integer", "minimum": 0},
+        "bytes": {"type": "integer", "minimum": 0},
+        "godotIncluded": {"type": "boolean"}
+      },
+      "required": ["engineVersion", "files", "bytes", "godotIncluded"],
+      "additionalProperties": false
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "reachable": {"type": "boolean"},
+        "url": {"type": "string"},
+        "version": {"type": ["string", "null"]},
+        "running": {
+          "type": ["object", "null"],
+          "properties": {
+            "running": {"type": "boolean"},
+            "entryName": {"type": ["string", "null"]},
+            "fileName": {"type": ["string", "null"]},
+            "projectRoot": {"type": ["string", "null"]},
+            "runId": {"type": ["integer", "null"]}
+          },
+          "required": ["running"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["reachable", "url", "version", "running"],
+      "additionalProperties": false
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"code": {"type": "string"}, "message": {"type": "string"}},
+        "required": ["code", "message"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["ok", "executable", "version", "backend", "architecture", "source", "webRuntime", "service", "problems"],
+  "additionalProperties": false
+}

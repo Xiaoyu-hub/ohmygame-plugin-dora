@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "ok": {"type": "boolean"},
+    "installed": {"type": "boolean"},
+    "tsconfig": {"type": ["string", "null"]},
+    "apiFiles": {"type": "integer", "minimum": 0},
+    "bytes": {"type": "integer", "minimum": 0},
+    "output": {"type": "string"},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "reason": {"type": "string"}
+  },
+  "required": ["ok", "installed", "tsconfig", "apiFiles", "bytes", "output", "errors"],
+  "additionalProperties": false
+}

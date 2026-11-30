@@ -1,0 +1,26 @@
+{
+  "name": "@xiaoyu-hub/dora",
+  "version": "0.1.4",
+  "type": "module",
+  "description": "Make Dora SSR games: a project type that plays the official Dora Web runtime in the game panel, web-build packing, native diagnostics through Dora's local CLI/service, and a Dora Skill.",
+  "keywords": [
+    "ohmygame-plugin"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xiaoyu-hub/ohmygame-plugin-dora.git"
+  },
+  "files": [
+    ".ohmygame-plugin",
+    "assets",
+    "locales",
+    "native",
+    "skills",
+    "templates",
+    "tools"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
