@@ -11,6 +11,6 @@
   "command.play": "Play in Dora",
   "command.stop": "Stop Dora Game",
   "command.status": "Dora status",
-  "config.includeGodot": "Include Godot runtime",
-  "config.includeGodot.description": "Packs Dora's 46 MB Godot Web runtime. Only needed for games that use Dora's Godot nodes, and only when hosted with cross-origin isolation."
+  "config.includeGodot": "Allow Godot export",
+  "config.includeGodot.description": "Allow Dora's automatically detected Godot dependencies in a Web export. The output requires a host with COOP/COEP headers; OhMyGame's preview does not provide them."
 }

@@ -1,6 +1,6 @@
 // The Dora plugin's native entry. It registers the Dora project type, the
 // tools that use the person's already-open Dora, and the two explicit
-// native-engine commands. Builds are pure file work plus Dora's CLI.
+// native-engine commands. Web builds use Dora's official CLI export service.
 
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
@@ -27,11 +27,11 @@ import {
   posixPath,
   webPlayerCandidates,
 } from "./dora.mjs";
-import { inspectRuntime } from "./runtime.mjs";
+import { inspectRuntime } from "./runtime-info.mjs";
 import { WEB_BUILD_FOLDER, WEB_ENTRY, assertNoLinks, assertNoProjectLinks, exportStats, packWeb, safeRelativePath } from "./pack.mjs";
 
 const LOG_TAIL_BYTES = 200 * 1024;
-const NOT_FOUND = "Dora SSR was not found. Install Dora 1.10.2 or later, set its executable in the Dora plugin's settings, or run dora_locate to search this computer.";
+const NOT_FOUND = "Dora SSR was not found. Install a current official Dora package (1.10.3 recommended), set its executable in the Dora plugin's settings, or run dora_locate to search this computer.";
 
 function problem(code, message) {
   return { code, message };
@@ -223,6 +223,8 @@ export function activate(context) {
   // The preview's automatic builds and the agent's export share one folder, so
   // they take turns instead of writing the same stage at once.
   let building = Promise.resolve();
+  let verifiedExport = null;
+  const exportIdentity = (found, status) => JSON.stringify([found.executable, found.version, status.version, status.writablePath]);
   const exclusive = (fn) => {
     const turn = building.catch(() => {}).then(fn);
     building = turn;
@@ -230,18 +232,21 @@ export function activate(context) {
   };
 
   const build = async (call) => {
+    verifiedExport = null;
     const project = needFolder();
     const found = await locate(call);
-    const runtime = await runtimeInfo(found, configurationFor(call));
-    if (!runtime.info) throw coded(runtime.problem?.code ?? "DORA_WEB_RUNTIME_MISSING", runtime.problem?.message ?? "Dora's Web runtime is missing.");
-    return packWeb({
+    const current = await requireService(call, { fresh: true }, "Open Dora before exporting or previewing this project.");
+    assertServiceIdentity(found, current.status);
+    const result = await packWeb({
       folder: project,
-      webPlayerDir: runtime.sourceDir,
+      executable: found.executable,
       configuration: configurationFor(call),
       dataFolder,
       progress: call?.progress,
       signal: signalFor(call),
     });
+    verifiedExport = exportIdentity(found, current.status);
+    return result;
   };
 
   context.registerProjectType("dora-game", {
@@ -268,8 +273,15 @@ export function activate(context) {
     const foreignRunning = Boolean(folder && serviceStatus?.running?.running && !sameProject(serviceStatus.running, folder));
     if (foreignRunning) problems.push(problem("DORA_OTHER_PROJECT_RUNNING", "Another project is running in Dora. Stop it before running this project or reading its log."));
     const running = runningSummary(serviceStatus?.running, folder);
+    const versionMatches = Boolean(found?.version && serviceStatus?.version && !serviceVersionDiffers(found.version, serviceStatus.version));
+    const runtimeMatches = Boolean(found?.version && runtime.info?.engineVersion === found.version);
+    if (runtime.info && found?.version && !runtimeMatches) problems.push(problem("DORA_RUNTIME_VERSION_DIFFERS", `The Web runtime reports ${runtime.info.engineVersion}, but the configured Dora package is ${found.version}. Reinstall a consistent official package before exporting.`));
+    const environmentReady = Boolean(found && runtime.info && current.ok && versionMatches && runtimeMatches);
+    const exportVerified = environmentReady && verifiedExport === exportIdentity(found, serviceStatus);
+    if (!exportVerified) problems.push(problem("DORA_EXPORT_UNVERIFIED", "Official HTTP export has not succeeded for this environment in this plugin session. Service reachability and version alone do not prove export support; build the preview or run export_web to verify it."));
     return {
-      ok: Boolean(found && runtime.info),
+      ok: environmentReady,
+      export: { state: exportVerified ? "verified" : "unknown", evidence: exportVerified ? "successful-http-export-this-session" : null },
       executable: found?.executable ?? null,
       version: found?.version ?? null,
       backend: found?.backend ?? null,
@@ -445,7 +457,7 @@ export function activate(context) {
       const response = await postJson("/doc/search", body, { timeoutMs: 60_000, signal: signalFor(call) });
       if (response?.success !== true) throw coded("DORA_CLI_FAILED", `Dora's documentation search failed: ${response?.message ?? "unknown error"}`);
       const raw = Array.isArray(response.results) ? response.results : Array.isArray(response.matches) ? response.matches : [];
-      const results = raw.slice(0, 50).map((item) => ({
+      const results = raw.slice(0, limit ?? 50).map((item) => ({
         file: String(item.file ?? item.path ?? "unknown"),
         ...(Number.isInteger(item.line) ? { line: item.line } : {}),
         ...(typeof item.content === "string" ? { content: tail(item.content, 20_000) } : {}),
@@ -535,7 +547,7 @@ export function activate(context) {
     const { current, found, runtime } = await inspectProject(call);
     if (!found) {
       return {
-        message: tail(zh ? "未找到 Dora SSR。请安装 Dora 1.10.2 或更高版本，或在设置中指定可执行文件，或让 agent 运行 dora_locate 查找。" : "Dora SSR was not found. Install Dora 1.10.2 or later, set its executable here, or let the agent run dora_locate.", 500),
+        message: tail(zh ? "未找到 Dora SSR。请安装当前 Dora 官方包（推荐 1.10.3），或在设置中指定可执行文件，或让 agent 运行 dora_locate 查找。" : "Dora SSR was not found. Install a current official package (1.10.3 recommended), set its executable here, or let the agent run dora_locate.", 500),
         detail: zh ? "留空时会依次查找 DORA_PATH、记住的路径、PATH、常见安装目录，以及 Windows 快捷方式与注册表。" : "Empty looks in DORA_PATH, a remembered path, PATH, the usual install folders, and Windows shortcuts and the registry.",
         actions: [],
       };
@@ -544,7 +556,7 @@ export function activate(context) {
     if (!runtime.info) {
       return {
         message: tail(message, 500),
-        detail: zh ? "缺少 www/web-player；请使用 1.10.2 或更高版本的官方发行版。" : "Missing www/web-player; use an official Dora 1.10.2 or later package.",
+        detail: zh ? "缺少 www/web-player；请使用支持外部项目 CLI 导出的新版 Dora 官方包。" : "Missing www/web-player; use a current official Dora package with external-project CLI export support.",
         actions: [],
       };
     }

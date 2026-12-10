@@ -11,6 +11,6 @@
   "command.play": "在 Dora 中运行",
   "command.stop": "停止 Dora 游戏",
   "command.status": "Dora 状态",
-  "config.includeGodot": "包含 Godot 运行时",
-  "config.includeGodot.description": "打包 Dora 的 46 MB Godot Web 运行时。仅用于使用 Dora Godot 节点的游戏，且托管环境需开启跨源隔离。"
+  "config.includeGodot": "允许导出 Godot 游戏",
+  "config.includeGodot.description": "允许 Web 导出包含 Dora 自动检测到的 Godot 依赖。输出需要提供 COOP/COEP 响应头的托管环境；OhMyGame 试玩不提供这些响应头。"
 }

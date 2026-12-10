@@ -12,7 +12,10 @@ folders such as `Image/`, `Audio/`, `Font/`, `Shader/` and `Script/`.
 ## Tools
 
 Start with `dora_status`. It reports the Dora executable, its version and
-backend, the Web runtime, and whether the local service answers. If Dora is
+backend, the Web runtime, and whether the local service answers. `ok` means
+the environment is available; check `export.state` separately. `unknown` means
+official export has not succeeded in this plugin session; preview or
+`export_web` verifies it. If Dora is
 missing, run `dora_locate`. It checks a remembered path, PATH, common install
 folders, Windows Start Menu shortcuts, `App Paths` and the uninstall registry, and
 lists copies in `~/Downloads` or the Desktop. Pick a candidate with `version`
@@ -21,7 +24,8 @@ Applying asks the person first; it fails with `DORA_LOCATE_SETTING_WINS` while
 the **Dora executable** setting is set, because that setting wins. Pass
 `{ "forget": true }` to drop a remembered path. If it finds nothing, search the
 computer yourself for `Dora.exe` or `Dora.app` and pass that path to
-`dora_locate`; ask the person to install Dora SSR 1.10.2 only when neither
+`dora_locate`; ask the person to install a current official Dora SSR package
+(1.10.3 recommended) only when neither
 works. Never pass a program from inside the project, and never a network share.
 
 Use `dora_docs` before guessing an API. It searches or reads the documentation
@@ -53,16 +57,42 @@ The compiler is strict and the types are real:
 - Do not hand-write `tsconfig.json` or point `types` elsewhere. Do not pack
   `API/`; the Web build excludes it.
 
-Do not expect a pure TypeScript folder to be recognized as Dora. Create a Dora
-project first, or choose the Dora project type in the project settings.
+Import recognizes `init.lua`, including the output of a TypeScript build. For
+an uncompiled TypeScript/TSX, Yue, Teal or XML folder, choose the Dora project
+type explicitly, then build. Do not create fake alternative entry files to
+trigger recognition.
+
+## Screen adaptation
+
+Before changing resolution, camera scale, HUD layout, safe areas or touch
+coordinates, read `references/screen-adaptation.md`. Preserve the existing
+design size and use one uniform adaptation policy. Check the Web game panel
+at multiple aspect ratios, and the native window when native play is requested;
+a build alone does not verify layout or input alignment.
 
 ## Web build and playtest
 
-A Dora project plays in the game panel as a Web build. The panel rebuilds
+Implement the smallest playable loop before running diagnostics. If Web
+preview is disabled, report the setting that blocks it and ask for it to be
+enabled; do not switch to native screenshot experiments. Do not repeatedly
+replace the game's entry point with diagnostic scripts or write screenshot
+converters as a substitute for gameplay and game-panel verification.
+
+A Dora project plays in the game panel through Dora's official HTTP export.
+Open Dora first, even for a Lua-only project. Use a current official package
+supporting external-project CLI export (#203); an old `1.10.2` installation
+may not support it. Compile non-Lua sources before previewing.
+
+The panel rebuilds
 `.ohmygame/build/web` when the project changes. `export_web` builds the same
 output on demand; copy that folder to any static host to publish it. Do not
 look for OhMyGame's Export/Publish to zip it: that pipeline does not call a
 plugin's Web build yet.
+
+The returned entry is `index.html`. Runtime validation, dependency selection,
+resource hashing and the player belong to Dora; do not recreate them or patch
+the generated output. The plugin preserves its existing storage ID and
+project exclusions while staging the input to Dora.
 
 Verify with the game panel or `game_use`: `capture` a screenshot, click,
 type or send keys. A successful build alone is not a playtest. The Web runtime

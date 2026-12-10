@@ -1,0 +1,75 @@
+{
+  "status": {
+    "ok": true,
+    "export": {
+      "state": "unknown",
+      "evidence": null
+    },
+    "executable": "D:\\Tools\\Dora.exe",
+    "version": "1.10.3",
+    "backend": "d3d12",
+    "architecture": "x64",
+    "source": "setting",
+    "webRuntime": {
+      "engineVersion": "1.10.3",
+      "files": 10,
+      "bytes": 33122757,
+      "godotIncluded": false
+    },
+    "service": {
+      "reachable": true,
+      "url": "http://127.0.0.1:8866",
+      "version": "1.10.3.2",
+      "running": {
+        "running": false,
+        "entryName": null,
+        "fileName": null,
+        "projectRoot": null,
+        "runId": null
+      }
+    },
+    "problems": [
+      {
+        "code": "DORA_EXPORT_UNVERIFIED",
+        "message": "Official HTTP export has not succeeded for this environment in this plugin session. Service reachability and version alone do not prove export support; build the preview or run export_web to verify it."
+      }
+    ]
+  },
+  "exported": {
+    "ok": true,
+    "folder": ".ohmygame/build/web",
+    "entry": "index.html",
+    "files": 15,
+    "bytes": 33133575,
+    "engineVersion": "1.10.3"
+  },
+  "manifest": {
+    "format": "dora-web-game",
+    "version": 1,
+    "engineVersion": "1.10.3",
+    "profile": "dora-preset",
+    "entry": "init.lua",
+    "files": [
+      {
+        "path": "init.lua",
+        "url": "assets/a5bf0cf16cdfc48ca2b19f5d029a8b00c3605dbdfec074f41cdbae60b39a7c7a/init.lua",
+        "size": 884,
+        "sha256": "a5bf0cf16cdfc48ca2b19f5d029a8b00c3605dbdfec074f41cdbae60b39a7c7a",
+        "startup": true
+      }
+    ]
+  },
+  "legacySaveMigration": false,
+  "checks": [
+    "project buildWeb",
+    "export_web",
+    "file exclusions",
+    "official player mouse",
+    "official player keyboard",
+    "official player touch and focus",
+    "saved data after reload",
+    "portrait resize",
+    "wide resize"
+  ],
+  "errors": []
+}

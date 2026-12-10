@@ -2,6 +2,15 @@
   "type": "object",
   "properties": {
     "ok": {"type": "boolean"},
+    "export": {
+      "type": "object",
+      "properties": {
+        "state": {"enum": ["unknown", "verified"]},
+        "evidence": {"type": ["string", "null"]}
+      },
+      "required": ["state", "evidence"],
+      "additionalProperties": false
+    },
     "executable": {"type": ["string", "null"]},
     "version": {"type": ["string", "null"]},
     "backend": {"type": ["string", "null"]},
@@ -50,6 +59,6 @@
       }
     }
   },
-  "required": ["ok", "executable", "version", "backend", "architecture", "source", "webRuntime", "service", "problems"],
+  "required": ["ok", "export", "executable", "version", "backend", "architecture", "source", "webRuntime", "service", "problems"],
   "additionalProperties": false
 }

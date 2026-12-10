@@ -11,7 +11,7 @@ relative-path; copy `.ohmygame/build/web` to any static host to publish it.
   game manifest from the same directory. Keep all of them together.
 - The game manifest lists files under `assets/<sha256>/...`; every game file is
   `startup: true` because the first frame may load any script or asset.
-- Do not rename `player.html` or `dora-web-manifest.json`; the player reads the
+- Do not rename `index.html` or `dora-web-manifest.json`; the player reads the
   manifest beside itself.
 
 ## Size and paths
@@ -25,9 +25,10 @@ relative-path; copy `.ohmygame/build/web` to any static host to publish it.
   Yue, Teal, XML and Wa sources (`.lua` is packed), maps and logs are excluded.
   Root `package.json`, `tsconfig.json`, `ohmygame.json`, lockfiles, `build`,
   `dist`, `target`, `vendor`, `API` and `canvas` are not packed.
-- Dora's `godot/` runtime is skipped by default. It needs cross-origin
-  isolation (COOP/COEP), which the game panel's static server does not send.
-  Only include it for a self-hosted site that provides those headers.
+- Dora selects runtime dependencies automatically. Projects needing Godot are
+  refused by default: they need cross-origin isolation (COOP/COEP), which the
+  game panel's static server does not send. Allow their export only for a
+  self-hosted site that provides those headers.
 
 ## Storage and input
 

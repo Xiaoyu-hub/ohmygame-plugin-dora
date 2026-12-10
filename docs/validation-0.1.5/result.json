@@ -1,0 +1,66 @@
+{
+  "status": {
+    "ok": true,
+    "executable": "C:\\Users\\10235\\AppData\\Local\\Temp\\dora-official-export-runtime-20261204\\runtime\\Dora.exe",
+    "version": "1.10.2",
+    "backend": "wgl",
+    "architecture": "x64",
+    "source": "setting",
+    "webRuntime": {
+      "engineVersion": "1.10.2",
+      "files": 10,
+      "bytes": 31948917,
+      "godotIncluded": false
+    },
+    "service": {
+      "reachable": true,
+      "url": "http://127.0.0.1:18866",
+      "version": "1.10.2.20",
+      "running": {
+        "running": false,
+        "entryName": null,
+        "fileName": null,
+        "projectRoot": null,
+        "runId": null
+      }
+    },
+    "problems": []
+  },
+  "exported": {
+    "ok": true,
+    "folder": ".ohmygame/build/web",
+    "entry": "index.html",
+    "files": 15,
+    "bytes": 31959735,
+    "engineVersion": "1.10.2"
+  },
+  "manifest": {
+    "format": "dora-web-game",
+    "version": 1,
+    "engineVersion": "1.10.2",
+    "profile": "dora-preset",
+    "entry": "init.lua",
+    "files": [
+      {
+        "path": "init.lua",
+        "url": "assets/a5bf0cf16cdfc48ca2b19f5d029a8b00c3605dbdfec074f41cdbae60b39a7c7a/init.lua",
+        "size": 884,
+        "sha256": "a5bf0cf16cdfc48ca2b19f5d029a8b00c3605dbdfec074f41cdbae60b39a7c7a",
+        "startup": true
+      }
+    ]
+  },
+  "legacySaveMigration": true,
+  "checks": [
+    "project buildWeb",
+    "export_web",
+    "file exclusions",
+    "official player mouse",
+    "official player keyboard",
+    "official player touch and focus",
+    "saved data after reload",
+    "portrait resize",
+    "wide resize"
+  ],
+  "errors": []
+}

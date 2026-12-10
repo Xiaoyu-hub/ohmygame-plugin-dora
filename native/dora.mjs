@@ -1,13 +1,16 @@
 // Finds the Dora SSR installation and talks to the Dora the person already
 // opened. Nothing here starts or owns the engine: the local service is on a
-// fixed loopback port, and every request carries the header Dora requires.
+// loopback port, and every request carries the header Dora requires.
 
 import { spawn } from "node:child_process";
 import { readFile, realpath, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-const DORA_PORT = 8866;
+// Match the engine CLI's existing DORA_PORT override (useful for isolated tests).
+const port = Number(process.env.DORA_PORT ?? 8866);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("DORA_PORT must be an integer from 1 to 65535.");
+const DORA_PORT = port;
 export const DORA_URL = `http://127.0.0.1:${DORA_PORT}`;
 const OUTPUT_MAX_CHARS = 40_000;
 export const MAX_RESPONSE_BYTES = 1024 * 1024;

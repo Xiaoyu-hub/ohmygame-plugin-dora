@@ -1,0 +1,72 @@
+{
+  "before": {
+    "ok": true,
+    "export": {
+      "state": "unknown",
+      "evidence": null
+    },
+    "executable": "D:\\Tools\\Dora.exe",
+    "version": "1.10.3",
+    "backend": "d3d12",
+    "architecture": "x64",
+    "source": "setting",
+    "webRuntime": {
+      "engineVersion": "1.10.3",
+      "files": 10,
+      "bytes": 33122757,
+      "godotIncluded": false
+    },
+    "service": {
+      "reachable": true,
+      "url": "http://127.0.0.1:8866",
+      "version": "1.10.3.2",
+      "running": {
+        "running": false,
+        "entryName": null,
+        "fileName": null,
+        "projectRoot": null,
+        "runId": null
+      }
+    },
+    "problems": [
+      {
+        "code": "DORA_EXPORT_UNVERIFIED",
+        "message": "Official HTTP export has not succeeded for this environment in this plugin session. Service reachability and version alone do not prove export support; build the preview or run export_web to verify it."
+      }
+    ]
+  },
+  "after": {
+    "ok": true,
+    "export": {
+      "state": "verified",
+      "evidence": "successful-http-export-this-session"
+    },
+    "executable": "D:\\Tools\\Dora.exe",
+    "version": "1.10.3",
+    "backend": "d3d12",
+    "architecture": "x64",
+    "source": "setting",
+    "webRuntime": {
+      "engineVersion": "1.10.3",
+      "files": 10,
+      "bytes": 33122757,
+      "godotIncluded": false
+    },
+    "service": {
+      "reachable": true,
+      "url": "http://127.0.0.1:8866",
+      "version": "1.10.3.2",
+      "running": {
+        "running": false,
+        "entryName": null,
+        "fileName": null,
+        "projectRoot": null,
+        "runId": null
+      }
+    },
+    "problems": []
+  },
+  "docsLimit": 2,
+  "docsReturned": 2,
+  "truncated": false
+}
