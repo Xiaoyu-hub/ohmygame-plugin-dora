@@ -21,10 +21,10 @@ relative-path; copy `.ohmygame/build/web` to any static host to publish it.
 - Paths must be relative and safe: no `..`, absolute paths, backslashes or
   control characters. Paths are case-sensitive after packing, so two names
   that differ only by case are rejected.
-- Any path segment starting with `.`, any `node_modules` folder, TypeScript,
+- Any path segment starting with `.` (including `.ohmygame/`), any `node_modules` folder, TypeScript,
   Yue, Teal, XML and Wa sources (`.lua` is packed), maps and logs are excluded.
   Root `package.json`, `tsconfig.json`, `ohmygame.json`, lockfiles, `build`,
-  `dist`, `target`, `vendor`, `API` and `canvas` are not packed.
+  `dist`, `target`, `vendor`, and `API` are not packed.
 - Dora selects runtime dependencies automatically. Projects needing Godot are
   refused by default: they need cross-origin isolation (COOP/COEP), which the
   game panel's static server does not send. Allow their export only for a
@@ -36,5 +36,4 @@ relative-path; copy `.ohmygame/build/web` to any static host to publish it.
   derived from the project path, so projects do not share saves.
 - Click, touch, keyboard and text input go through the real page. Audio may
   need a user gesture before it is audible.
-- There is no `captureFrame` in the Web game runtime. Use `capture` after
-  opening a game session.
+- Verify the Web build via OhMyGame's preview panel or `omg play`.

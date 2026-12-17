@@ -1,0 +1,55 @@
+{
+  "name": "dora",
+  "displayName": "Dora SSR",
+  "version": "0.2.0",
+  "description": {
+    "en": "Make Dora SSR games that play in the game panel and run in the native engine.",
+    "zh-CN": "制作可在游戏面板试玩、也可用原生引擎运行的 Dora SSR 游戏。"
+  },
+  "about": {
+    "en": "Adds full Dora SSR workflow support: start from a Lua starter template, compile TypeScript/Yue/Teal/XML sources via Dora's CLI, run projects and inspect logs or API docs through Dora's local service, open the native Dora engine, and export official Web builds that play inside OhMyGame's built-in preview and Share flow. Requires an official Dora SSR package (1.10.3+ recommended).",
+    "zh-CN": "提供完整的 Dora SSR 开发支持：内置 Lua 起步模板，通过 Dora CLI 编译 TypeScript/Yue/Teal/XML 源码，借助 Dora 本地服务运行游戏、查看引擎日志与查询 API 文档，打开原生 Dora 引擎，并导出可在 OhMyGame 内置预览与分享流程中直接游玩的官方 Web 构建。需要官方 Dora SSR 安装包（推荐 1.10.3 及以上）。"
+  },
+  "homepage": "https://dora-ssr.net",
+  "try": [
+    {
+      "en": "Make a tap-to-start Dora game.",
+      "zh-CN": "做一个点击开始的 Dora 小游戏。"
+    },
+    {
+      "en": "Add a score and a game-over screen to this Dora game.",
+      "zh-CN": "给这个 Dora 游戏加上分数和结束界面。"
+    }
+  ],
+  "icon": "assets/icon.svg",
+  "categories": ["engine"],
+  "programs": {
+    "dora": {
+      "about": {
+        "en": "Dora SSR executable (1.10.3+ recommended, from dora-ssr.net; configure a custom path via omg plugin program dora dora <path>)",
+        "zh-CN": "Dora SSR 可执行文件（推荐 1.10.3 及以上，从 dora-ssr.net 下载；自定义路径可通过 omg plugin program dora dora <路径> 配置）"
+      },
+      "find": [
+        "Dora",
+        "dora",
+        "/Applications/Dora.app/Contents/MacOS/Dora",
+        "~/Applications/Dora.app/Contents/MacOS/Dora",
+        "~/AppData/Local/Programs/Dora/Dora.exe",
+        "~/AppData/Local/Programs/Dora SSR/Dora.exe",
+        "~/AppData/Local/Dora/Dora.exe",
+        "C:/Program Files/Dora/Dora.exe",
+        "C:/Program Files/Dora SSR/Dora.exe",
+        "/opt/Dora/Dora",
+        "/usr/local/Dora/Dora"
+      ]
+    }
+  },
+  "web": {
+    "when": "init.lua",
+    "build": "export",
+    "folder": ".ohmygame/build/web"
+  },
+  "templates": "./templates",
+  "skills": "./skills",
+  "entries": "./entries.mjs"
+}

@@ -1,0 +1,10 @@
+{
+  "title": {
+    "en": "Dora SSR Game",
+    "zh-CN": "Dora SSR 游戏"
+  },
+  "description": {
+    "en": "2D Lua/TypeScript game with Dora SSR",
+    "zh-CN": "使用 Dora SSR 引擎制作 2D Lua/TypeScript 游戏"
+  }
+}
