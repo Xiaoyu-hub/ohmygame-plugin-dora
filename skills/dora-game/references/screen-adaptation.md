@@ -2,7 +2,7 @@
 
 This reference summarizes Dora's game-side adaptation guidance from
 [screen-adaptation](https://github.com/IppClub/Dora-SSR/blob/ad08460153/Assets/Doc/skills/screen-adaptation/SKILL.md).
-Use `dora_docs` to check APIs against the installed engine before writing code.
+Use `omg dora docs` to check APIs against the installed engine before writing code.
 
 ## Inspect the coordinate spaces
 
@@ -60,5 +60,5 @@ with the actual preview viewport; do not infer success from file dimensions
 or a successful export alone. Report untested devices separately.
 
 Dora's December 2026 keyboard and touch-focus fixes live in its Web runtime.
-Update the local official Dora package and rebuild with `export_web` to use
+Update the local official Dora package and rebuild with `omg dora export` to use
 them. A version label alone cannot distinguish refreshed release assets.

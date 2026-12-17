@@ -1,14 +1,12 @@
 {
   "name": "@xiaoyu-hub/dora",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "build:zip": "node scripts/build-zip.mjs",
     "test": "node --test test/export.test.mjs",
-    "test:live": "node test/export-live.mjs",
-    "test:host": "bun --conditions=ohmygame-source run test/project-recognition.mjs"
+    "test:live": "node test/export-live.mjs"
   },
-  "description": "Make Dora SSR games: a project type that plays the official Dora Web runtime in the game panel, web-build packing, native diagnostics through Dora's local CLI/service, and a Dora Skill.",
+  "description": "Make Dora SSR games in OhMyGame: Lua starter template, official Dora Web export for preview and Share, CLI compilation, and native engine integration.",
   "keywords": [
     "ohmygame-plugin"
   ],
@@ -16,22 +14,5 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Xiaoyu-hub/ohmygame-plugin-dora.git"
-  },
-  "files": [
-    ".ohmygame-plugin",
-    "assets",
-    "locales",
-    "native",
-    "skills",
-    "templates",
-    "tools"
-  ],
-  "publishConfig": {
-    "access": "public"
-  },
-  "devDependencies": {
-    "esbuild": "0.28.2",
-    "playwright": "1.65.2",
-    "yauzl": "3.4.0"
   }
 }
