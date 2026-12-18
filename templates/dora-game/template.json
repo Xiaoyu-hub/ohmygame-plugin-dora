@@ -1,0 +1,10 @@
+{
+  "title": {
+    "en": "Dora Game",
+    "zh-CN": "Dora 游戏"
+  },
+  "description": {
+    "en": "Lua starter for Dora SSR; open Dora before previewing.",
+    "zh-CN": "Dora SSR Lua 起步模板；预览前请打开 Dora。"
+  }
+}

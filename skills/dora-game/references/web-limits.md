@@ -36,5 +36,4 @@ relative-path; copy `.ohmygame/build/web` to any static host to publish it.
   derived from the project path, so projects do not share saves.
 - Click, touch, keyboard and text input go through the real page. Audio may
   need a user gesture before it is audible.
-- There is no `captureFrame` in the Web game runtime. Use `capture` after
-  opening a game session.
+- There is no `captureFrame` in the Web game runtime. Use the screenshots returned by `omg play`.

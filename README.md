@@ -1,26 +1,26 @@
 # Dora SSR
 
-Make Dora SSR games in OhMyGame. A `dora-game` project plays in the game panel
+Make Dora SSR games in OhMyGame. A Dora project plays in the game panel
 as a Web build, and the native Dora engine can run it through Dora's own local
 service.
 
 An OhMyGame plugin, `xiaoyu-hub/dora`. This community plugin is not part of the official `WhiteTowerAI/ohmygame-plugins` repository.
 
-This package targets OhMyGame's beta.5 plugin API 2.x. The beta.6 development
-branch uses a different `omg-plugin.json` command interface; support for that
-interface requires a separate migration and is not implied by Dora 1.10.3
-compatibility.
+Version 0.2.0 targets OhMyGame **0.0.0-beta.6 and later** (validated against
+beta.6.1). Beta.5 users should keep v0.1.5; the plugin API was replaced.
 
 ## Install
 
-Install **Dora SSR** (`xiaoyu-hub/dora`) from the plugin market, or add this GitHub repository in OhMyGame (**Plugins > Add plugin > GitHub**).
+In **Plugins > Add > GitHub**, enter `Xiaoyu-hub/ohmygame-plugin-dora`, or run:
 
-Importing a folder recognizes Dora when it contains `init.lua`. OhMyGame
-requires every file in a project's recognition list, so alternative source
-extensions cannot be listed together. For an uncompiled TypeScript, TSX, Yue,
-Teal or XML project, choose the Dora project type explicitly and run
-`dora_build`; compilation produces `init.lua`. New projects made from the
-Dora Game template already have their type set.
+```sh
+omg plugin add Xiaoyu-hub/ohmygame-plugin-dora --yes
+omg new my-dora-game --template dora/dora-game
+```
+
+For an existing project, run `omg plugin star dora` to enable the Dora Skill.
+Automatic Web preview recognizes `init.lua`. For uncompiled TypeScript, TSX,
+Yue, Teal or XML, run `omg dora build` first to produce it.
 
 ## Requirements
 
@@ -28,39 +28,43 @@ Dora Game template already have their type set.
   (#203, verified upstream on 1.10.2.13). The `1.10.2` label alone is not enough:
   older packages under that label may lack this feature. The plugin does not
   ship the engine or runtime.
-- Set **Dora executable** in the plugin's settings if Dora is not found
-  automatically. Leaving it empty looks in `DORA_PATH`, a path a previous
-  `dora_locate` remembered, `PATH`, the usual install folders and, on Windows,
-  Dora's Start Menu shortcut, `App Paths` and uninstall entry. When that misses
-  a portable copy, ask the agent to run `dora_locate`; it also lists copies in
-  `~/Downloads` or the Desktop, and applying one asks first and survives
-  restarts.
+- Set the **dora** program in **Plugins > Dora SSR > Programs**, or run
+  `omg plugin program dora dora "D:/path/to/Dora.exe"`. Standard install
+  paths are detected by the host. `omg dora locate` searches additional places
+  (including Windows shortcuts and the registry) and validates `--path`;
+  it does not change program settings. `DORA_PATH` remains a fallback when
+  the host has not selected an executable. Legacy beta.5 settings are not migrated.
 - Preview, Web export and source compilation need the local Dora service at
   `127.0.0.1:8866`; open Dora first. Lua needs no compilation, but its official
   Web export also needs the service. The plugin does not start Dora itself.
 
 ## What it adds
 
-- The **Dora Game** project type, with a Lua template and a `.gitignore` that
-  leaves the rest of `.ohmygame/` alone.
+- The **Dora Game** Lua template (`dora/dora-game`). The host supplies its
+  standard `.gitignore`, retaining canvas and media while excluding local state.
 - Dora's official HTTP export in `.ohmygame/build/web`, served from
   `index.html`. Dora validates the runtime, hashes the resources, creates the
   manifest and supplies the player. The plugin gives it a filtered temporary
   project and safely extracts the resulting ZIP. Projects needing Godot are
   refused by default because OhMyGame's preview lacks cross-origin isolation.
-  **Allow Godot export** permits their export for a host with COOP/COEP headers;
+  `omg dora export --include-godot-runtime` permits their export for a host with COOP/COEP headers;
   Dora decides which dependencies are needed.
 - `dora_status`, `dora_locate`, `dora_build`, `dora_ts_install`, `dora_run`,
-  `dora_stop`, `dora_log`, `dora_docs` and `export_web`, plus **Play in Dora**
-  and **Stop Dora Game**.
+  `dora_stop`, `dora_log`, `dora_docs` and `dora_export_web`, exposed through
+  `omg dora status|locate|build|ts install|run|stop|log|docs|export`.
 - A Dora Skill that tells the agent to use Dora's real APIs and documentation,
   with screen adaptation and input verification guidance.
 
 `dora_status.ok` reports environment availability, including version agreement.
-Its separate `export.state` is `unknown` until an official HTTP export succeeds
-in this plugin session, then `verified`. This is evidence from an actual build,
-not a capability inferred from a release label. A failed build clears it;
-restarting the plugin requires verification again.
+Each command uses a fresh helper process, so status reports `export.state` as
+`unknown`; a successful `dora_export_web` result is the evidence of an actual
+export. No success state is inferred from a release label or retained after restart.
+
+OhMyGame's plugin sandbox cannot read the Dora installation or spawn its CLI.
+The declared `runtime` program uses the host's Node executable to run the bundled
+helper, which discovers Dora, reads runtime metadata, executes Dora's CLI and
+stages temporary exports. The host manages its timeout and process-tree cancellation.
+No npm install is required for the released plugin.
 
 The Web runtime comes from the running Dora service on each build. Dora can
 refresh release assets while keeping the same version label; reinstall
@@ -72,19 +76,18 @@ then rebuild the game's Web output.
 The Web build does not use the GPU and works on integrated graphics. Some
 integrated GPUs or drivers crash Dora's default D3D12 Windows build at startup
 with `0xC0000005`; install the official `windows-x64-opengl` package and point
-**Dora executable** at it. Do not change the project's source to work around a
+the Dora program setting at it. Do not change the project's source to work around a
 driver crash.
 
-The plugin does not start or own the Dora engine window. **Play in Dora** asks
-you to open Dora. The plugin runs the installed Dora CLI for builds and
+The plugin does not start or own the Dora engine window. `omg dora run` requires
+you to open Dora first. The plugin runs the installed Dora CLI for builds and
 TypeScript setup, and uses Dora's local service for runs, logs and
 documentation.
 
 ## Limits
 
 - The Web build is static and relative-path: copy `.ohmygame/build/web` to any
-  static host to publish it. OhMyGame's Export/Publish pipeline does not call a
-  plugin's Web build yet.
+  static host to publish it. Preview, `omg play`, Web export and `omg share publish` build and use this folder.
 - Dora's Web player has no inbound HTTP/WebSocket, no dynamic WebAssembly and
   no threads. Saves live in IndexedDB under `/user`.
 - `dora_run` returns when Dora accepts the run request; it does not prove that
@@ -111,27 +114,18 @@ Apache-2.0. Dora SSR and its runtime are not part of this package; see
 
 ## Releasing
 
-Before releasing, run `npm run test:host` with `OHMYGAME_SOURCE` pointing to an
-OhMyGame source checkout with its dependencies installed (Bun required).
-This checks folder recognition using the host's implementation. Run that
-checkout's `scripts/plugin-check.ts` against this plugin as well.
+Run `npm test`. Set `OHMYGAME_SOURCE` to an installed beta.6.1 source
+checkout and run `npm run test:host` to check the real host's plugin validation,
+installation, template creation, sandboxed commands, and Web-build selection.
+Set `DORA_TEST_EXECUTABLE` to also exercise real export through the host.
 
-`npm test` covers snapshot exclusions, failure preservation and unsafe ZIPs.
-`DORA_TEST_EXECUTABLE` selects a running local Dora installation for
-`npm run test:live` (uses an installed Microsoft Edge). The test uses the real
-plugin entrypoints, an iframe preview, input, persistent storage and a real
-TypeScript build. Set `DORA_LEGACY_PLUGIN` to an unpacked 0.1.4 source package
-to also verify its saves survive the change to the official player. For an
-isolated Dora service, `DORA_PORT` overrides the default 8866 consistently in
-the plugin and CLI; the test engine must already listen on that port.
-`DORA_TEST_WEB_IDE=1` opens Dora's real Web IDE in the test browser to provide
-the TypeScript compiler when the native compiler WebView is unavailable.
-`npm run build:zip`
-rebuilds the shipped ZIP reader from the pinned development dependencies;
-installing the released plugin requires no npm install or build step.
+`npm run test:live` uses a running Dora installation selected by
+`DORA_TEST_EXECUTABLE` and Microsoft Edge to verify the official player, input,
+saves, responsive sizes and TypeScript compilation. `DORA_TEST_WEB_IDE=1` can
+provide Dora's compiler through its Web IDE. `DORA_PORT` selects an isolated service.
 
-The plugin market reads GitHub releases from this repository, tagged
-`v<version>`. Raise `version` in both `package.json` and
-`.ohmygame-plugin/plugin.json`, commit, then create a GitHub release for that
-tag. A release without a `.zip` asset uses the tag's source as the package;
-attach one only if you prefer a packed archive.
+`npm run build:zip` rebuilds the vendored ZIP reader. Raise `version` in
+`package.json`, `package-lock.json` and `omg-plugin.json`, commit, and publish a
+GitHub release tagged `v<version>`. Beta.6 GitHub installs consume a `.tar.gz`
+asset, or the tag's source tarball when no asset is attached. `npm pack` provides
+an independently installable package for validation.

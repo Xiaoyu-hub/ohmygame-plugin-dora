@@ -11,18 +11,23 @@ folders such as `Image/`, `Audio/`, `Font/`, `Shader/` and `Script/`.
 
 ## Tools
 
+Use `omg dora status`, `omg dora locate`, `omg dora build`,
+`omg dora ts install`, `omg dora docs`, `omg dora log`, `omg dora run`,
+`omg dora stop` and `omg dora export`. Their catalog names are `dora_status`,
+`dora_locate`, `dora_build`, `dora_ts_install`, `dora_docs`, `dora_log`,
+`dora_run`, `dora_stop` and `dora_export_web`.
+
 Start with `dora_status`. It reports the Dora executable, its version and
 backend, the Web runtime, and whether the local service answers. `ok` means
 the environment is available; check `export.state` separately. `unknown` means
-official export has not succeeded in this plugin session; preview or
-`export_web` verifies it. If Dora is
-missing, run `dora_locate`. It checks a remembered path, PATH, common install
+this diagnostic command has no export evidence. Commands use separate helper
+processes; a successful `dora_export_web` result is the export evidence, and a later
+status still reports `unknown`. If Dora is
+missing, run `dora_locate`. It checks PATH, common install
 folders, Windows Start Menu shortcuts, `App Paths` and the uninstall registry, and
 lists copies in `~/Downloads` or the Desktop. Pick a candidate with `version`
-and `webRuntime`, then call it again with `{ "path": "...", "apply": true }`.
-Applying asks the person first; it fails with `DORA_LOCATE_SETTING_WINS` while
-the **Dora executable** setting is set, because that setting wins. Pass
-`{ "forget": true }` to drop a remembered path. If it finds nothing, search the
+and `webRuntime`, then validate it with `{ "path": "..." }`.
+Configure that executable with `omg plugin program dora dora <path>` (or Plugins > Dora SSR > Programs). `dora_locate` only searches or validates paths; it never applies them. If it finds nothing, search the
 computer yourself for `Dora.exe` or `Dora.app` and pass that path to
 `dora_locate`; ask the person to install a current official Dora SSR package
 (1.10.3 recommended) only when neither
@@ -57,9 +62,9 @@ The compiler is strict and the types are real:
 - Do not hand-write `tsconfig.json` or point `types` elsewhere. Do not pack
   `API/`; the Web build excludes it.
 
-Import recognizes `init.lua`, including the output of a TypeScript build. For
-an uncompiled TypeScript/TSX, Yue, Teal or XML folder, choose the Dora project
-type explicitly, then build. Do not create fake alternative entry files to
+Automatic Web preview recognizes `init.lua`, including the output of a TypeScript build. For
+an uncompiled TypeScript/TSX, Yue, Teal or XML folder, star the Dora plugin
+with `omg plugin star dora`, then build. Do not create fake alternative entry files to
 trigger recognition.
 
 ## Screen adaptation
@@ -84,17 +89,16 @@ supporting external-project CLI export (#203); an old `1.10.2` installation
 may not support it. Compile non-Lua sources before previewing.
 
 The panel rebuilds
-`.ohmygame/build/web` when the project changes. `export_web` builds the same
-output on demand; copy that folder to any static host to publish it. Do not
-look for OhMyGame's Export/Publish to zip it: that pipeline does not call a
-plugin's Web build yet.
+`.ohmygame/build/web` when the project changes. `dora_export_web` builds the same
+output on demand; preview, `omg play`, Web export and `omg share publish` use this same build.
+Copy that folder to any static host for manual deployment.
 
 The returned entry is `index.html`. Runtime validation, dependency selection,
 resource hashing and the player belong to Dora; do not recreate them or patch
 the generated output. The plugin preserves its existing storage ID and
 project exclusions while staging the input to Dora.
 
-Verify with the game panel or `game_use`: `capture` a screenshot, click,
+Verify with the game panel or `omg play` and the host's playtest commands: capture a screenshot, click,
 type or send keys. A successful build alone is not a playtest. The Web runtime
 has no `captureFrame`; do not call it. Read `references/web-limits.md` for the
 Web limits.
@@ -118,8 +122,7 @@ Only when the person asks for the native window:
    a second while the game runs in Dora.
 
 If Dora's default D3D12 build crashes at startup with `0xC0000005`, tell the
-person to install the official `windows-x64-opengl` package and point **Dora
-executable** at it. Do not edit the project's source to work around a driver
+person to install the official `windows-x64-opengl` package and point Dora program setting at it. Do not edit the project's source to work around a driver
 crash. The Web build is unaffected.
 
 ## Gameplay conventions

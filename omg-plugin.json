@@ -1,0 +1,52 @@
+{
+  "name": "dora",
+  "displayName": "Dora SSR",
+  "version": "0.2.0",
+  "minAppVersion": "0.0.0-beta.6",
+  "description": {
+    "en": "Make Dora SSR games with official Web export and native-engine diagnostics.",
+    "zh-CN": "使用 Dora SSR 制作游戏，支持官方网页导出与原生引擎诊断。"
+  },
+  "about": {
+    "en": "Requires a current official Dora SSR installation and its running local service. Preview, play, export and Share use the official Dora Web player. Set a custom executable in Plugins > Dora SSR > Programs, or with omg plugin program dora dora <path>.",
+    "zh-CN": "需要安装当前 Dora SSR 官方包并打开本地服务。预览、试玩、导出和分享使用 Dora 官方网页播放器。可在插件的程序设置中指定 Dora 可执行文件。"
+  },
+  "homepage": "https://github.com/Xiaoyu-hub/ohmygame-plugin-dora",
+  "icon": "assets/icon.svg",
+  "categories": [
+    "engine"
+  ],
+  "entries": "./entries.mjs",
+  "templates": "./templates",
+  "skills": "./skills",
+  "web": {
+    "when": "init.lua",
+    "build": "export_web",
+    "folder": ".ohmygame/build/web"
+  },
+  "programs": {
+    "runtime": {
+      "about": {
+        "en": "Bundled Dora integration helper: uses Node to inspect the local Dora installation, run its CLI, and safely stage/extract official exports.",
+        "zh-CN": "Dora 集成助手：使用 Node 检查本地安装、运行 Dora CLI，并安全处理官方导出。"
+      },
+      "find": [
+        "@node"
+      ]
+    },
+    "dora": {
+      "about": "Current official Dora SSR (1.10.3 recommended); open Dora before building or previewing.",
+      "find": [
+        "Dora",
+        "dora",
+        "C:/Tools/Dora.exe",
+        "D:/Tools/Dora.exe",
+        "C:/Program Files/Dora/Dora.exe",
+        "/Applications/Dora.app/Contents/MacOS/Dora",
+        "~/Applications/Dora.app/Contents/MacOS/Dora",
+        "/usr/local/bin/Dora",
+        "/usr/bin/Dora"
+      ]
+    }
+  }
+}

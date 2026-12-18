@@ -1,36 +1,82 @@
-// Set OHMYGAME_SOURCE to an OhMyGame checkout with its dependencies installed.
-// Exercise the host's actual recognition code: manifest validation alone does
-// not catch an accidental AND of alternative entry files.
 import assert from "node:assert/strict";
-import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-assert.ok(process.env.OHMYGAME_SOURCE, "Set OHMYGAME_SOURCE to an installed OhMyGame source checkout.");
-const host = path.resolve(process.env.OHMYGAME_SOURCE);
-const { recognizeProjectTypes } = await import(pathToFileURL(path.join(host, "src/daemon/project-types.ts")));
-const root = fileURLToPath(new URL("../", import.meta.url));
-const manifest = JSON.parse(await readFile(path.join(root, ".ohmygame-plugin/plugin.json"), "utf8"));
-const entry = { id: manifest.id, version: manifest.version, manifest, strings: {}, skills: [], digest: "recognition-test" };
-// Only the installed plugin and its grants are fixtures. The host performs
-// project-type selection and checks real files on disk.
-const services = {
-  ready: async () => {},
-  index: { entries: () => [entry], get: () => entry },
-  grants: { plugin: () => ({ allowed: [] }) },
-};
-const folder = await mkdtemp(path.join(os.tmpdir(), "dora-recognition-"));
-const recognize = async () => (await recognizeProjectTypes(folder, services)).map((type) => type.id);
+assert.ok(process.env.OHMYGAME_SOURCE, "Set OHMYGAME_SOURCE to an installed beta.6.1 source checkout.");
+const source = path.resolve(process.env.OHMYGAME_SOURCE);
+const load = (file) => import(pathToFileURL(path.join(source, file)));
+const { startEngine, projectModule, pluginsModule, skillsModule, previewModule } = await load("packages/engine/src/index.ts");
+const { EngineClient } = await load("packages/client/src/index.ts");
+const { webBuildOf } = await load("packages/engine/src/project/web.ts");
+const root = process.env.DORA_PLUGIN_PACKAGE ?? fileURLToPath(new URL("../", import.meta.url));
+const home = await mkdtemp(path.join(os.tmpdir(), "dora-beta6-host-"));
+const engine = await startEngine({ home, modules: [projectModule(), pluginsModule(), skillsModule(), previewModule()] });
+const game = path.join(home, "Dora 验收 game");
+const client = (cwd = home) => new EngineClient({ url: engine.url, token: engine.token, cwd });
 try {
-  assert.deepEqual(await recognize(), [], "an empty folder is not a Dora project");
-  await writeFile(path.join(folder, "init.ts"), "// uncompiled source\n");
-  assert.deepEqual(await recognize(), [], "uncompiled source requires explicit project-type selection");
-  await copyFile(path.join(root, "templates/dora-game/init.lua"), path.join(folder, "init.lua"));
-  assert.deepEqual(await recognize(), [`${manifest.id}:dora-game`], "compiled TypeScript is recognized");
-  await rm(path.join(folder, "init.ts"));
-  assert.deepEqual(await recognize(), [`${manifest.id}:dora-game`], "the shipped Lua template is recognized by itself");
-  console.log("Project recognition: empty, source-only, compiled TypeScript and Lua template passed.");
+  const checked = await client().run("plugin_check", { folder: root });
+  assert.equal(checked.data.entries.length, 9);
+  assert.equal(checked.data.templates, 1);
+  assert.equal(checked.data.skills, 1);
+  console.log(checked.text);
+  const added = await client().run("plugin_add", { source: root }, { yes: true });
+  assert.ok(!added.text.includes("Problem:"), added.text);
+  await client().run("project_new", { folder: game, template: "dora/dora-game" });
+  const settings = JSON.parse(await readFile(path.join(game, "ohmygame.json"), "utf8"));
+  assert.ok(settings.plugins.includes("dora"));
+  assert.ok((await readFile(path.join(game, "init.lua"), "utf8")).includes("Dora"));
+  assert.equal((await webBuildOf(home, engine.catalog, game)).entry, "dora_export_web");
+  await rm(path.join(game, "init.lua"));
+  await writeFile(path.join(game, "init.ts"), "// uncompiled source");
+  assert.equal(await webBuildOf(home, engine.catalog, game), undefined);
+  await writeFile(path.join(game, "init.lua"), await readFile(path.join(root, "templates/dora-game/init.lua")));
+  const entries = (await client(game).catalog()).entries;
+  const dora = entries.filter((entry) => entry.name.startsWith("dora_"));
+  assert.equal(dora.length, 9);
+  const status = await client(game).run("dora_status", {});
+  assert.equal(typeof status.data.ok, "boolean");
+  assert.equal(status.data.export.state, "unknown");
+  console.log("Sandboxed status:", JSON.stringify(status.data));
+  await assert.rejects(client(game).run("dora_locate", { apply: true }), /apply|input|propert/i);
+  await assert.rejects(client(game).run("dora_docs", { pattern: "Node", limit: 51 }), /limit|input|50/i);
+  if (process.env.DORA_TEST_EXECUTABLE) {
+    await client().run("plugin_program", { plugin: "dora", program: "dora", path: process.env.DORA_TEST_EXECUTABLE });
+    const configured = await client(game).run("dora_status", {});
+    assert.equal(configured.data.ok, true, JSON.stringify(configured.data));
+    const exported = await client(game).run("dora_export_web", {}, { wait: 1000 });
+    assert.equal(exported.data.ok, true);
+    assert.equal(exported.data.entry, "index.html");
+    const html = await readFile(path.join(game, exported.data.folder, "index.html"), "utf8");
+    assert.ok(html.includes("dora-player-runtime.js"));
+    const docs = await client(game).run("dora_docs", { pattern: "Node", limit: 2 });
+    assert.ok(docs.data.results.length <= 2);
+    console.log("Real host export:", JSON.stringify(exported.data));
+    // Removing the output makes the host itself invoke web.build before play.
+    await rm(path.join(game, exported.data.folder), { recursive: true });
+    const played = await client(game).run("play", { settle: 4000, step: ["click 480 320", "press Space"] });
+    assert.deepEqual(played.data.errors, []);
+    assert.deepEqual(played.data.failedRequests, []);
+    assert.ok(played.data.screenshots.length > 0);
+    await writeFile(path.join(home, "host-play.json"), JSON.stringify(played.data, null, 2));
+    console.log("Host play:", played.text);
+    const packed = await client(game).run("project_export", { web: true, file: path.join(home, "game-web.zip") });
+    assert.equal(packed.data.web, true);
+    assert.ok(packed.data.files >= 15);
+    console.log("Host Web ZIP:", packed.text);
+    await writeFile(path.join(game, "init.ts"), 'import { Node, Director } from "Dora";\nNode().addTo(Director.entry);\n');
+    const installed = await client(game).run("dora_ts_install", {});
+    assert.equal(installed.data.ok, true);
+    const compiled = await client(game).run("dora_build", {});
+    assert.equal(compiled.data.ok, true);
+    assert.ok((await readFile(path.join(game, "init.lua"), "utf8")).length > 0);
+    const tsExport = await client(game).run("dora_export_web", {});
+    assert.equal(tsExport.data.ok, true);
+    console.log("Host TypeScript install, compilation and export passed.");
+  }
+  console.log("Host validation, install, template, Web selection, sandbox and schemas passed.");
+  console.log(`Artifacts: ${home}`);
 } finally {
-  await rm(folder, { recursive: true, force: true });
+  await engine.close();
 }

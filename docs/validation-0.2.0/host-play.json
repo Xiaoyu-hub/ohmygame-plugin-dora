@@ -1,0 +1,12 @@
+{
+  "url": "http://localhost:52170/",
+  "title": "Dora SSR",
+  "screenshots": [
+    "C:\\Users\\10235\\AppData\\Local\\Temp\\dora-beta6-host-WwzaZC\\Dora 验收 game\\.ohmygame\\playtest\\2026-12-18T05-23-56-407Z\\1.png"
+  ],
+  "errors": [],
+  "console": [
+    "warning: The ScriptProcessorNode is deprecated. Use AudioWorkletNode instead. (https://bit.ly/audio-worklet)"
+  ],
+  "failedRequests": []
+}

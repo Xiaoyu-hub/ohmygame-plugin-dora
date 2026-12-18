@@ -1,0 +1,255 @@
+[
+  {
+    "name": "status",
+    "legacy": "dora_status",
+    "command": [
+      "status"
+    ],
+    "summary": "Report the Dora SSR this project uses: executable, version, backend, whether the local service answers, the Web runtime it provides, and what is running.",
+    "description": "Report the Dora SSR this project uses: executable, version, backend, whether the local service answers, the Web runtime it provides, and what is running. Reads only.",
+    "risk": "read",
+    "scope": "project",
+    "input": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "timeoutMs": 60000,
+    "examples": [
+      {
+        "input": {},
+        "about": "Report the local Dora environment without building."
+      }
+    ]
+  },
+  {
+    "name": "locate",
+    "legacy": "dora_locate",
+    "command": [
+      "locate"
+    ],
+    "summary": "Find or validate local Dora SSR installations.",
+    "description": "Find or validate local Dora SSR installations. Read-only. Configure a chosen executable with omg plugin program dora dora <path>; this command never remembers or applies paths.",
+    "risk": "read",
+    "scope": "global",
+    "input": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeoutMs": 60000
+  },
+  {
+    "name": "build",
+    "legacy": "dora_build",
+    "command": [
+      "build"
+    ],
+    "summary": "Compile the project's TypeScript, Yue, Teal or XML sources with Dora's CLI.",
+    "description": "Compile the project's TypeScript, Yue, Teal or XML sources with Dora's CLI. Requires the local Dora service; a Lua-only project needs no build.",
+    "risk": "write",
+    "scope": "project",
+    "input": {
+      "type": "object",
+      "properties": {
+        "lang": {
+          "type": "string",
+          "enum": [
+            "all",
+            "ts",
+            "yue",
+            "tl",
+            "xml"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeoutMs": 600000
+  },
+  {
+    "name": "ts_install",
+    "legacy": "dora_ts_install",
+    "command": [
+      "ts",
+      "install"
+    ],
+    "summary": "Prepare a TypeScript Dora project with Dora's CLI: write tsconfig.json and the API type definitions it needs.",
+    "description": "Prepare a TypeScript Dora project with Dora's CLI: write tsconfig.json and the API type definitions it needs. Requires the local Dora service. Skips only when both tsconfig.json and API/ exist; force reruns it.",
+    "risk": "write",
+    "scope": "project",
+    "input": {
+      "type": "object",
+      "properties": {
+        "force": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeoutMs": 300000
+  },
+  {
+    "name": "log",
+    "legacy": "dora_log",
+    "command": [
+      "log"
+    ],
+    "summary": "Read the last lines of Dora's engine-wide log while this project's game is running.",
+    "description": "Read the last lines of Dora's engine-wide log while this project's game is running. Requires the local Dora service; refuses an idle or foreign run.",
+    "risk": "read",
+    "scope": "project",
+    "input": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeoutMs": 60000
+  },
+  {
+    "name": "docs",
+    "legacy": "dora_docs",
+    "command": [
+      "docs"
+    ],
+    "summary": "Search or read Dora SSR's API and tutorial documentation.",
+    "description": "Search or read Dora SSR's API and tutorial documentation. Requires the local Dora service. Pass pattern to search or file to read; use it instead of guessing Dora APIs.",
+    "risk": "read",
+    "scope": "project",
+    "input": {
+      "type": "object",
+      "properties": {
+        "docLanguage": {
+          "type": "string",
+          "enum": [
+            "en",
+            "zh-Hans"
+          ]
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Search text, for example Sprite."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "dora-api",
+            "dora-tutorial",
+            "love-api",
+            "tic80-api"
+          ]
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "ts",
+            "tsx",
+            "lua",
+            "yue",
+            "tl",
+            "wa"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum search results."
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Documentation path from a search result, for example @dora-doc/dora-api/Node.d.tl."
+        },
+        "startLine": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "First line to read."
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": -1,
+          "description": "Last line to read; -1 means the end."
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeoutMs": 120000
+  },
+  {
+    "name": "run",
+    "legacy": "dora_run",
+    "command": [
+      "run"
+    ],
+    "summary": "Run this project in the already-open Dora engine through its local service, as Dora's own CLI does.",
+    "description": "Run this project in the already-open Dora engine through its local service, as Dora's own CLI does. It does not start Dora itself; use dora_status to see why the service is unavailable.",
+    "risk": "write",
+    "scope": "project",
+    "input": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "timeoutMs": 60000
+  },
+  {
+    "name": "stop",
+    "legacy": "dora_stop",
+    "command": [
+      "stop"
+    ],
+    "summary": "Stop the game this project is running in Dora.",
+    "description": "Stop the game this project is running in Dora. Refuses to stop a game that belongs to another project.",
+    "risk": "write",
+    "scope": "project",
+    "input": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "timeoutMs": 60000
+  },
+  {
+    "name": "export_web",
+    "legacy": "export_web",
+    "command": [
+      "export"
+    ],
+    "summary": "Export the project through Dora's official HTTP export into .ohmygame/build/web, the same build the game panel plays.",
+    "description": "Export the project through Dora's official HTTP export into .ohmygame/build/web, the same build the game panel plays. Requires Dora's local service, even for Lua. Compile other source languages with dora_build first. Returns the folder, index.html entry, file count and bytes.",
+    "risk": "write",
+    "scope": "project",
+    "input": {
+      "type": "object",
+      "properties": {
+        "includeGodotRuntime": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow Godot dependencies only for deployment to a host with COOP/COEP headers."
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeoutMs": 600000
+  }
+]
